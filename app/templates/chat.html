@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}AI assistant | Sajag{% endblock %}
+{% block content %}
+<h1>AI assistant</h1>
+<p class="muted">Answers come only from the notices collected so far, each with its source. Always verify on the official notice.
+  {% if total %}It can search all {{ total }} notices collected so far (back to {{ oldest.strftime('%d %b %Y') }}).{% endif %}</p>
+<div class="chat">
+  {% for m in messages %}
+    <div class="msg msg-{{ m.role }}">
+      <div class="msg-text">{{ m.content }}</div>
+      {% if m.role == 'assistant' and sources.get(m.id) %}
+        <div class="small">Sources:
+          {% for n in sources[m.id] %}{% if n %}<a href="{{ n.url }}" target="_blank" rel="noopener noreferrer">{{ n.title|truncate(60) }}</a>{% if not loop.last %}, {% endif %}{% endif %}{% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  {% else %}<p class="muted">Try: "Which notices are relevant to me?", "What is the last date for the scholarship form?", "What documents are required for the reappear form?"</p>{% endfor %}
+</div>
+<form method="post" class="card">
+  {{ form.hidden_tag() }}{{ form.focus() }}
+  {{ field(form.question) }}
+  <button class="btn" type="submit">Ask</button>
+</form>
+<form method="post" action="{{ url_for('chat.new_chat') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="linklike">Start a new chat</button></form>
+{% endblock %}

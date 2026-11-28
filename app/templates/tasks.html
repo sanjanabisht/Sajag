@@ -1,0 +1,110 @@
+{% extends "base.html" %} {% from "_macros.html" import field %} {% block title
+%}Deadlines | Sajag{% endblock %} {% block content %}
+<h1>Deadlines</h1>
+<p class="actions">
+  <a href="{{ url_for('tasks.list_tasks') }}"
+    >{% if not show %}<b>All</b>{% else %}All{% endif %}</a
+  >
+  &bull;
+  <a href="{{ url_for('tasks.list_tasks', show='upcoming') }}"
+    >{% if show == 'upcoming' %}<b>Upcoming ({{ counts.upcoming }})</b>{% else
+    %}Upcoming ({{ counts.upcoming }}){% endif %}</a
+  >
+  &bull;
+  <a href="{{ url_for('tasks.list_tasks', show='overdue') }}"
+    >{% if show == 'overdue' %}<b>Overdue ({{ counts.overdue }})</b>{% else
+    %}Overdue ({{ counts.overdue }}){% endif %}</a
+  >
+  &bull;
+  <a href="{{ url_for('tasks.list_tasks', show='done') }}"
+    >{% if show == 'done' %}<b>Done ({{ counts.done }})</b>{% else %}Done ({{
+    counts.done }}){% endif %}</a
+  >
+</p>
+{% if show != 'done' %}
+<h2>Pending</h2>
+{% for t in pending %}
+<div class="task {{ 'overdue' if t.due_date and t.due_date < today }}">
+  <div>
+    <b>{{ t.title }}</b>
+    <div class="muted small">
+      {% if t.due_date %}Due {{ t.due_date.strftime('%d %b %Y') }}{% if
+      t.due_date < today %} (overdue){% else %}{% set left = (t.due_date -
+      today).days %} ({{ 'today' if left == 0 else left ~ ' day' ~ ('s' if left
+      != 1 else '') ~ ' left' }}){% endif %}{% else %}No due date{% endif %} {%
+      if t.notice_id %} &bull;
+      <a href="{{ url_for('main.notice_detail', notice_id=t.notice_id) }}"
+        >notice</a
+      >{% endif %}
+    </div>
+    {% if t.description %}
+    <div class="small">{{ t.description }}</div>
+    {% endif %}
+  </div>
+  <div class="actions">
+    <form
+      method="post"
+      action="{{ url_for('tasks.toggle', task_id=t.id) }}"
+      class="inline"
+    >
+      <input
+        type="hidden"
+        name="csrf_token"
+        value="{{ csrf_token() }}"
+      /><button class="linklike">Mark done</button>
+    </form>
+    <form
+      method="post"
+      action="{{ url_for('tasks.delete', task_id=t.id) }}"
+      class="inline"
+    >
+      <input
+        type="hidden"
+        name="csrf_token"
+        value="{{ csrf_token() }}"
+      /><button class="linklike">Delete</button>
+    </form>
+  </div>
+</div>
+{% else %}
+<p class="muted">No pending tasks.</p>
+{% endfor %} {% endif %} {% if not show %}
+<details {% if form.errors %}open{% endif %}>
+  <summary><b>Add your own deadline</b></summary>
+  <form method="post" class="card">
+    {{ form.hidden_tag() }} {{ field(form.title) }}{{ field(form.due_date) }}{{
+    field(form.description) }}
+    <button class="btn" type="submit">Add deadline</button>
+  </form>
+</details>
+{% endif %} {% if done and show in (None, 'done') %}
+<h2>Completed</h2>
+{% for t in done %}
+<div class="task done">
+  <div><s>{{ t.title }}</s></div>
+  <div class="actions">
+    <form
+      method="post"
+      action="{{ url_for('tasks.toggle', task_id=t.id) }}"
+      class="inline"
+    >
+      <input
+        type="hidden"
+        name="csrf_token"
+        value="{{ csrf_token() }}"
+      /><button class="linklike">Undo</button>
+    </form>
+    <form
+      method="post"
+      action="{{ url_for('tasks.delete', task_id=t.id) }}"
+      class="inline"
+    >
+      <input
+        type="hidden"
+        name="csrf_token"
+        value="{{ csrf_token() }}"
+      /><button class="linklike">Delete</button>
+    </form>
+  </div>
+</div>
+{% endfor %} {% endif %} {% endblock %}

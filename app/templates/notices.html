@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import notice_card %}
+{% block title %}All notices | Sajag{% endblock %}
+{% block content %}
+<h1>All notices</h1>
+<form method="get" class="filters">
+  <input type="search" name="q" value="{{ args.get('q','') }}" placeholder="Search titles">
+  <select name="category"><option value="">Any category</option>
+    {% for c in categories %}<option value="{{ c }}" {{ 'selected' if args.get('category') == c }}>{{ c|capitalize }}</option>{% endfor %}
+  </select>
+  <input type="text" name="course" value="{{ args.get('course','') }}" placeholder="Course e.g. MCA" size="12">
+  <input type="number" name="semester" min="1" max="8" value="{{ args.get('semester','') }}" placeholder="Sem" style="width:5em">
+  <input type="date" name="since" value="{{ args.get('since','') }}" title="Published since">
+  <label class="small"><input type="hidden" name="mine" value="0"><input type="checkbox" name="mine" value="1" {{ 'checked' if only_mine }}> only notices for me</label>
+  <label class="small"><input type="checkbox" name="older" value="1" {{ 'checked' if args.get('older') == '1' }}> include older notices</label>
+  <button type="submit">Filter</button>
+</form>
+{% if pagination %}<p class="muted small">{{ pagination.total }} notice{{ '' if pagination.total == 1 else 's' }}</p>{% endif %}
+{% for n, rel in items %}{{ notice_card(n, rel, labels, saved, request.full_path.rstrip('?')) }}
+{% else %}<p>No notices in the last 30 days match. Tick &ldquo;include older notices&rdquo; to search all. Run <code>flask --app run scrape</code> if none are collected yet.</p>{% endfor %}
+{% if pagination %}
+<nav class="pager">
+  {% if pagination.has_prev %}<a href="{{ url_for('main.notices', page=pagination.prev_num, **qs) }}">&larr; Newer</a>{% endif %}
+  <span class="muted">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+  {% if pagination.has_next %}<a href="{{ url_for('main.notices', page=pagination.next_num, **qs) }}">Older &rarr;</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

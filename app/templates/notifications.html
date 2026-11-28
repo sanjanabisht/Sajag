@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Notifications | Sajag{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+<p class="small">
+  {% if show %}<a href="{{ url_for('account.notifications') }}">All</a> · <b>Starred ({{ starred_count }})</b>
+  {% else %}<b>All</b> · <a href="{{ url_for('account.notifications', show='starred') }}">Starred ({{ starred_count }})</a>{% endif %}
+</p>
+{% if rows %}
+<form method="post" action="{{ url_for('account.mark_all_read') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="linklike">Mark all as read</button></form>
+{% endif %}
+{# Only the headline is shown here; the full message is kept for the e-mail. #}
+{% for r in rows %}
+<div class="task {{ '' if r.is_read else 'unread' }}">
+  <div><b>{{ r.title }}</b>
+    <div class="muted small">{{ r.created_at.strftime('%d %b %Y, %H:%M') }} UTC</div></div>
+  <div style="display:flex; gap:12px; align-items:flex-start; white-space:nowrap;">
+    <form method="post" action="{{ url_for('account.toggle_star', nid=r.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="show" value="{{ show or '' }}"><button class="linklike" style="text-decoration:none; font-size:1.2em;" title="{{ 'Remove star' if r.is_starred else 'Mark as important' }}" aria-label="{{ 'Remove star' if r.is_starred else 'Mark as important' }}">{{ '★' if r.is_starred else '☆' }}</button></form>
+    {% if not r.is_read %}<form method="post" action="{{ url_for('account.mark_read', nid=r.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="linklike">{{ 'Open' if r.notice_id else 'Mark read' }}</button></form>{% endif %}
+  </div>
+</div>
+{% else %}<p class="muted">{{ 'No starred notifications yet. Tap ☆ on a notification to keep it here.' if show else 'No notifications yet.' }}</p>{% endfor %}
+{% endblock %}

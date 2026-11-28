@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>{% block title %}SuchnaSpot{% endblock %}</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+
+    <!-- Font Awesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+  </head>
+
+  <body>
+    {% macro nav(endpoint, label, icon, badge=0) %}
+    <a
+      href="{{ url_for(endpoint) }}"
+      class="{{ 'active' if request.endpoint == endpoint else '' }}"
+    >
+      <i class="fa-solid {{ icon }} nav-icon" aria-hidden="true"></i>
+      <span>{{ label }}</span>
+
+      {% if badge %}
+      <span class="count">{{ badge }}</span>
+      {% endif %}
+    </a>
+    {% endmacro %} {% if current_user.is_authenticated and current_user.profile
+    %}
+
+    <div class="shell">
+      <aside class="side">
+        <!-- Brand -->
+        <a class="brand" href="{{ url_for('main.index') }}">
+          <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
+          <span>Sajag</span>
+        </a>
+
+        <!-- Sidebar Navigation -->
+        <nav aria-label="Main navigation">
+          {{ nav('main.index', 'Dashboard', 'fa-gauge-high') }} {{
+          nav('main.notices', 'All notices', 'fa-file-lines') }} {{
+          nav('tasks.list_tasks', 'My deadlines', 'fa-calendar-check') }} {{
+          nav('main.saved', 'Saved notices', 'fa-bookmark') }} {{
+          nav('chat.chat', 'AI assistant', 'fa-robot') }} {{ nav(
+          'account.notifications', 'Notifications', 'fa-bell', unread_count ) }}
+          {{ nav('profile.edit', 'My profile', 'fa-user-gear') }} {{
+          nav('account.settings', 'Settings', 'fa-gear') }}
+        </nav>
+
+        <!-- Logout -->
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+          <button type="submit" class="linklike logout-btn">
+            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+            <span>Log out</span>
+          </button>
+        </form>
+      </aside>
+
+      <div class="content">
+        {% else %}
+
+        <!-- Public Header -->
+        <header class="top">
+          <div class="wrap bar">
+            <a class="brand" href="{{ url_for('main.index') }}">
+              <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
+              <span>Sajag</span>
+            </a>
+
+            <nav class="nav" aria-label="Account navigation">
+              {% if current_user.is_authenticated %}
+
+              <form
+                method="post"
+                action="{{ url_for('auth.logout') }}"
+                class="inline"
+              >
+                <input
+                  type="hidden"
+                  name="csrf_token"
+                  value="{{ csrf_token() }}"
+                />
+
+                <button type="submit" class="linklike">
+                  <i
+                    class="fa-solid fa-right-from-bracket"
+                    aria-hidden="true"
+                  ></i>
+                  Log out
+                </button>
+              </form>
+
+              {% else %}
+
+              <a href="{{ url_for('auth.login') }}">
+                <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+                Log in
+              </a>
+
+              <a class="btn-small" href="{{ url_for('auth.register') }}">
+                <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+                Get started
+              </a>
+
+              {% endif %}
+            </nav>
+          </div>
+        </header>
+
+        {% endif %}
+
+        <!-- Main Content -->
+        <main class="wrap">
+          <!-- Flash Messages -->
+          {% with messages = get_flashed_messages(with_categories=true) %} {%
+          for category, message in messages %}
+
+          <div class="flash flash-{{ category }}" role="status">
+            {% if category in ['success'] %}
+            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+
+            {% elif category in ['danger', 'error'] %}
+            <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+
+            {% elif category == 'warning' %}
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+
+            {% else %}
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            {% endif %}
+
+            <span>{{ message }}</span>
+          </div>
+
+          {% endfor %} {% endwith %} {% block content %}{% endblock %}
+        </main>
+
+        <!-- Footer -->
+        <footer class="wrap muted small">
+          <span>
+            <i class="fa-solid fa-building-columns" aria-hidden="true"></i>
+            J.C. Bose UST, YMCA Faridabad.
+          </span>
+
+          <span>
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            Summaries are made by software and can be wrong: always check the
+            original notice.
+          </span>
+        </footer>
+
+        {% if current_user.is_authenticated and current_user.profile %}
+      </div>
+    </div>
+    {% endif %}
+  </body>
+</html>

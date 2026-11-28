@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}My profile | Sajag{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{{ 'Complete your profile' if is_new else 'My profile' }}</h1>
+  {% if is_new %}<p class="muted">Step 2 of 2.</p>{% endif %}
+
+  <details class="why" {{ 'open' if is_new }}>
+    <summary>Why we ask for this</summary>
+    <ul>
+      <li><strong>Course, department, semester, admission year, institution type:</strong> to show only the exam forms, date-sheets and fee notices that apply to you.</li>
+      <li><strong>Backlogs:</strong> to show re-appear and improvement exam notices.</li>
+      <li><strong>Gender, category, income:</strong> only to match scholarships and schemes. Category and income are optional; if you leave them blank you still get all general notices, but may miss some scholarships.</li>
+      <li><strong>Residence:</strong> for hostel and bus-pass notices.</li>
+    </ul>
+  </details>
+
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+
+    <fieldset class="section">
+      <legend>Personal details</legend>
+      <div class="grid">
+        {{ field(form.full_name) }}
+        {{ field(form.gender) }}
+        {{ field(form.category) }}
+        {{ field(form.family_income_band) }}
+      </div>
+    </fieldset>
+
+    <fieldset class="section">
+      <legend>Academic details</legend>
+      <div class="grid">
+        {{ field(form.institution_type) }}
+        {{ field(form.course) }}
+        {{ field(form.department) }}
+        {{ field(form.semester) }}
+        {{ field(form.admission_year) }}
+        {{ field(form.residence) }}
+      </div>
+      {{ field(form.has_backlogs) }}
+      {{ field(form.roll_number) }}
+    </fieldset>
+
+    <fieldset class="section">
+      <legend>Preferences</legend>
+      {{ field(form.email_reminders) }}
+    </fieldset>
+
+    {{ form.submit(class_='btn') }}
+  </form>
+</section>
+{% endblock %}

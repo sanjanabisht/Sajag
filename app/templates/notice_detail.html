@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ n.title|truncate(60) }} | Sajag{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('main.notices') }}">&larr; All notices</a></p>
+<h1>{{ n.title }}</h1>
+<p class="muted">{% if n.category %}{{ n.category|capitalize }} &bull; {% endif %}Published {{ n.published.strftime('%d %b %Y') }}
+  &bull; <span class="rel rel-{{ rel }}">{{ labels[rel] }}</span></p>
+
+{% if n.processing_status != 'done' %}
+  <div class="why">This notice has not been read by the system{% if n.processing_status == 'skipped' %} (scan, image or not for students){% elif n.processing_status == 'failed' %} (reading failed){% endif %}.
+    {{ n.verification_notes or 'Open the original notice for details.' }}</div>
+{% endif %}
+
+
+<div class="card">
+  {% if n.summary %}<h2>Summary</h2><p>{{ n.summary }}</p>{% endif %}
+  <h2>Deadline</h2>
+  {% if n.deadline %}<p class="deadline">{{ n.deadline.strftime('%d %B %Y') }}</p>
+    {% if n.deadline_evidence %}<p class="muted small">From the notice: &ldquo;{{ n.deadline_evidence }}&rdquo;</p>{% endif %}
+  {% else %}<p class="muted">Deadline not clearly identified. Check the official notice.</p>{% endif %}
+  {% set dl = (n.structured_facts or {}).get('deadlines') or [] %}
+  {% if dl|length > 1 %}<h2>All dates in this notice</h2>
+    <table class="schedule"><tr><th>Date</th><th>What</th><th>From the notice</th></tr>
+    {% for d in dl|sort(attribute='date') %}<tr><td>{{ d.date }}</td>
+      <td>{{ (d.kind or 'other').replace('_', ' ') }}{% if d.fee_inr %} &middot; Rs {{ d.fee_inr }}{% endif %}{% if d.condition %} &middot; {{ d.condition }}{% endif %}</td>
+      <td class="muted small">&ldquo;{{ d.source_quote }}&rdquo;</td></tr>{% endfor %}</table>{% endif %}
+  {% if n.required_action %}<h2>What to do</h2><p>{{ n.required_action }}</p>{% endif %}
+  {% if n.required_documents %}<h2>Documents</h2><ul>{% for d in n.required_documents %}<li>{{ d }}</li>{% endfor %}</ul>{% endif %}
+  {% if n.applicability %}<h2>Who it is for</h2>
+    <ul>{% for a in n.applicability %}<li>{{ a.course or 'Any course' }}{% if a.semester %}, semester {{ a.semester }}{% endif %}{% if a.department %}, {{ a.department }}{% endif %}{% if a.institution_type %} ({{ a.institution_type }}){% endif %}</li>{% endfor %}</ul>{% endif %}
+  {% if n.eligibility_summary %}<p>{{ n.eligibility_summary }}</p>{% endif %}
+  {% if n.eligibility %}<h2>Conditions</h2>
+    <ul>{% for e in n.eligibility %}<li>{{ e.condition_text or e.criterion_type }}{% if e.needs_manual_verification %} <span class="muted small">(check yourself)</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+</div>
+
+<div class="actions big">
+  <a class="btn" href="{{ n.url }}" target="_blank" rel="noopener noreferrer">Open official notice</a>
+  <form method="post" action="{{ url_for('main.toggle_save', notice_id=n.id) }}" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn secondary" type="submit">{{ 'Remove from saved' if status.is_saved else 'Save notice' }}</button>
+  </form>
+  {% if task %}<span class="muted">In your deadlines</span>
+  {% elif n.deadline %}
+  <form method="post" action="{{ url_for('tasks.add_from_notice', notice_id=n.id) }}" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn secondary" type="submit">Add to my deadlines</button>
+  </form>{% endif %}
+    {% if rel == 'possible' %}
+  <form method="post" action="{{ url_for('tasks.applies_to_me', notice_id=n.id) }}" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn" type="submit">This applies to me</button>
+  </form>
+  {% elif confirmed %}
+  <form method="post" action="{{ url_for('tasks.applies_to_me', notice_id=n.id) }}" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="undo" value="1">
+    <span class="muted">You marked this as relevant.</span> <button class="linklike" type="submit">Undo</button>
+  </form>{% endif %}
+  
+  <a class="btn secondary" href="{{ url_for('chat.chat', notice=n.id) }}">Ask AI about this notice</a>
+</div>
+<form method="post" action="{{ url_for('main.feedback', notice_id=n.id) }}" class="muted small feedback">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if status.is_dismissed %}You marked this as not meant for you.
+    <button class="linklike" name="kind" value="undo">Undo</button>
+  {% else %}Is this wrong?
+    <button class="linklike" name="kind" value="not_for_me">This is not meant for me</button> &middot;
+    <button class="linklike" name="kind" value="wrong_info">The summary or dates are wrong</button>
+  {% endif %}
+</form>
+{% endblock %}

@@ -1,0 +1,9 @@
+PyMuPDF>=1.24
+pytesseract>=0.3.10
+Pillow>=10
+requests>=2.31
+beautifulsoup4>=4.12
+apscheduler>=3.10
+# Also install the Tesseract program with English + Hindi data:
+#   Windows: https://github.com/UB-Mannheim/tesseract/wiki  (tick "Hindi" while installing)
+#   Debian/Ubuntu: sudo apt-get install tesseract-ocr tesseract-ocr-hin

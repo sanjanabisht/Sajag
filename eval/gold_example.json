@@ -1,0 +1,16 @@
+[
+  {
+    "title_contains": "Admitted to UTDs In the Academic Year 2026-27",
+    "cases": [
+      {"profile": {"course": "MCA", "semester": 1, "institution_type": "utd", "admission_year": 2026}, "should_show": true,  "note": "new MCA student at UTD"},
+      {"profile": {"course": "MCA", "semester": 3, "institution_type": "utd", "admission_year": 2025}, "should_show": false, "note": "joined last year"},
+      {"profile": {"course": "B.Tech", "semester": 1, "institution_type": "affiliated", "admission_year": 2026}, "should_show": false, "note": "affiliated college"}
+    ]
+  },
+  {
+    "title_contains": "Installation of Drinking water cooler",
+    "cases": [
+      {"profile": {"course": "MCA", "semester": 1, "institution_type": "utd"}, "should_show": false, "note": "contractor notice"}
+    ]
+  }
+]

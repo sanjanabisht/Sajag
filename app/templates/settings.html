@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Settings | Sajag{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<p class="muted">To change your course, semester or other details, use <a href="{{ url_for('profile.edit') }}">My profile</a>.</p>
+
+<h2>Email reminders</h2>
+<form method="post" class="card">{{ rem.hidden_tag() }}{{ field(rem.email_reminders) }}<button class="btn" name="{{ rem.submit.name }}" value="1">Save</button></form>
+
+<h2>Change password</h2>
+<form method="post" class="card">{{ pw.hidden_tag() }}{{ field(pw.current) }}{{ field(pw.new) }}{{ field(pw.confirm) }}<button class="btn" name="{{ pw.submit.name }}" value="1">Change password</button></form>
+
+<h2>Delete account</h2>
+<form method="post" class="card">
+  <p class="small">This permanently deletes your account, profile, saved notices, tasks and chats.</p>
+  {{ dele.hidden_tag() }}{{ field(dele.password) }}<button class="btn danger" name="{{ dele.submit.name }}" value="1">Delete my account</button>
+</form>
+{% endblock %}

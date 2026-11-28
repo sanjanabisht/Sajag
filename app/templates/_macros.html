@@ -1,0 +1,48 @@
+{# Renders one form field with its label, hint text and error messages. #}
+{% macro field(f) %}
+<div class="field{{ ' has-error' if f.errors }}">
+  {% if f.type == 'BooleanField' %}
+    <label class="check">{{ f() }} <span>{{ f.label.text }}</span></label>
+  {% else %}
+    {{ f.label }}
+    {{ f(class_='input') }}
+  {% endif %}
+  {% if f.description %}<p class="hint">{{ f.description }}</p>{% endif %}
+  {% for e in f.errors %}<p class="error">{{ e }}</p>{% endfor %}
+</div>
+{% endmacro %}
+
+{# One notice as a card: title, relevance badge, category, deadline, summary, actions. #}
+{% macro notice_card(n, rel, labels, saved, back='') %}
+<article class="ncard">
+  <div class="ncard-head">
+    <a class="ntitle" href="{{ url_for('main.notice_detail', notice_id=n.id) }}">{{ n.title }}</a>
+    <span class="rel rel-{{ rel }}">{{ labels[rel] }}</span>
+  </div>
+  <p class="muted small">
+    {% if n.category %}{{ n.category|capitalize }} &bull; {% endif %}Published {{ n.published.strftime('%d %b %Y') }}
+    {% for a in n.applicability[:3] %}{% if a.course %} &bull; {{ a.course }}{% if a.semester %} sem {{ a.semester }}{% endif %}{% endif %}{% endfor %}
+  </p>
+  {% if n.needs_verification and rel == 'relevant' %}<p class="muted small">Some details could not be confirmed automatically. Check the official notice.</p>{% endif %}
+  {% if n.summary %}<p>{{ n.summary|truncate(220) }}</p>{% endif %}
+  {% if n.deadline %}<p class="deadline">Deadline: {{ n.deadline.strftime('%d %b %Y') }}</p>
+  {% elif n.processing_status == 'done' %}<p class="muted small">Deadline not clearly identified. Check the official notice.</p>
+  {% elif n.processing_status != 'done' %}<p class="muted small">Not read by the system yet.</p>{% endif %}
+  <div class="actions">
+    <a href="{{ url_for('main.notice_detail', notice_id=n.id) }}">View details</a>
+    <form method="post" action="{{ url_for('main.toggle_save', notice_id=n.id) }}" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="back" value="{{ back }}">
+      <button class="linklike" type="submit">{{ 'Unsave' if n.id in saved else 'Save' }}</button>
+    </form>
+
+    <a href="{{ n.url }}" target="_blank" rel="noopener noreferrer">Official notice</a>
+        {% if rel == 'possible' %}
+    <form method="post" action="{{ url_for('tasks.applies_to_me', notice_id=n.id) }}" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="back" value="{{ back }}">
+      <button class="linklike" type="submit">This applies to me</button>
+    </form>{% endif %}
+  </div>
+</article>
+{% endmacro %}

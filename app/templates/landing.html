@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Sajag: never miss a university notice{% endblock %}
+{% block content %}
+<div class="landing">
+<style>
+.meaning{margin:0 0 18px;font-size:15px;color:var(--muted)} .meaning b,.meaning i,.eyebrow i{color:var(--accent)} .feat .ico i{color:var(--accent);font-size:19px}
+.trust{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;padding:14px 18px;margin:6px 0 18px;background:var(--card);border:1px solid var(--line);border-radius:14px;font-size:14px;color:var(--muted)}
+.trust span::before{content:"\2713";color:#2e8b57;font-weight:700;margin-right:7px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.compare .card h3{margin:0 0 10px;font-size:17px} .compare ul{margin:0;padding-left:18px;color:var(--muted);font-size:15px} .compare li{margin:5px 0}
+.compare .before{border-left:4px solid #d9a21b} .compare .after{border-left:4px solid #2e8b57}
+.feat.six{grid-template-columns:repeat(3,1fr)}
+.sec-title{text-align:center;margin:30px 0 4px;font-size:24px} .sec-sub{text-align:center;color:var(--muted);margin:0 0 14px}
+.faq details{border-top:1px solid var(--line);padding:12px 0} .faq details:first-of-type{border-top:0}
+.faq summary{cursor:pointer;font-weight:600} .faq p{margin:8px 0 0;color:var(--muted);font-size:15px}
+@media(max-width:860px){.compare,.feat.six,.feat{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.compare,.feat.six,.feat{grid-template-columns:1fr}}
+.hero2{padding:26px 0 16px!important}.band{margin:12px 0!important;padding:20px 24px!important}.final{padding:24px 20px!important;margin:14px 0!important}.fine{text-align:center;font-size:13px;color:var(--muted);margin:0 0 10px}
+</style>
+<section class="hero2">
+  <div>
+    <span class="eyebrow"><i class="fa-solid fa-bullhorn"></i> For J.C. Bose UST, YMCA Faridabad students</span>
+    <h1>Never miss an <em>important</em> university notice.</h1>
+    <p class="lead">Sajag reads the official notices, picks out the ones that apply to your course and semester, and reminds you before every deadline.</p>
+    <p class="meaning"><i class="fa-solid fa-bullhorn"></i> <b>Sajag</b> (&#2360;&#2332;&#2327;) means <i>alert, awake</i>. It stays alert to the notices so you do not have to.</p>
+    <div class="cta">
+      <a class="btn-lg" href="{{ url_for('auth.register') }}"><i class="fa-solid fa-user-plus"></i> Get started, it's free</a>
+      <a class="btn-ghost" href="{{ url_for('auth.login') }}"><i class="fa-solid fa-right-to-bracket"></i> Log in</a>
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <svg viewBox="0 0 540 440" xmlns="http://www.w3.org/2000/svg" role="img">
+      <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dbe8fb"/><stop offset="1" stop-color="#eef4fd"/></linearGradient>
+      </defs>
+      <rect x="10" y="20" width="520" height="400" rx="26" fill="url(#bg)"/>
+      <circle cx="470" cy="70" r="46" fill="#c7dbf8" opacity=".6"/>
+      <circle cx="70" cy="380" r="34" fill="#c7dbf8" opacity=".6"/>
+      <!-- app window -->
+      <rect x="48" y="52" width="400" height="330" rx="16" fill="#fff" stroke="#d8e0ee"/>
+      <rect x="48" y="52" width="400" height="38" rx="16" fill="#f1f5fb"/>
+      <rect x="48" y="74" width="400" height="16" fill="#f1f5fb"/>
+      <circle cx="70" cy="71" r="5" fill="#f08a7e"/><circle cx="88" cy="71" r="5" fill="#f3c969"/><circle cx="106" cy="71" r="5" fill="#7cc99a"/>
+      <text x="136" y="76" font-size="12" font-family="system-ui,sans-serif" fill="#6a7383">Sajag &#183; Sample dashboard</text>
+      <!-- stat tiles -->
+      <rect x="66" y="106" width="108" height="52" rx="10" fill="#f4f7fc" stroke="#e3e6ec"/>
+      <text x="80" y="132" font-size="20" font-weight="700" font-family="system-ui,sans-serif" fill="#1d2430">12</text>
+      <text x="80" y="148" font-size="10" font-family="system-ui,sans-serif" fill="#6a7383">Relevant notices</text>
+      <rect x="186" y="106" width="108" height="52" rx="10" fill="#f4f7fc" stroke="#e3e6ec"/>
+      <text x="200" y="132" font-size="20" font-weight="700" font-family="system-ui,sans-serif" fill="#1d2430">3</text>
+      <text x="200" y="148" font-size="10" font-family="system-ui,sans-serif" fill="#6a7383">Deadlines this week</text>
+      <rect x="306" y="106" width="124" height="52" rx="10" fill="#f4f7fc" stroke="#e3e6ec"/>
+      <text x="320" y="132" font-size="20" font-weight="700" font-family="system-ui,sans-serif" fill="#1d2430">5</text>
+      <text x="320" y="148" font-size="10" font-family="system-ui,sans-serif" fill="#6a7383">Saved notices</text>
+      <!-- notice card 1 -->
+      <rect x="66" y="174" width="364" height="82" rx="12" fill="#fff" stroke="#e3e6ec"/>
+      <text x="82" y="198" font-size="13" font-weight="700" font-family="system-ui,sans-serif" fill="#1f5fbf">Re-appear examination form, MCA</text>
+      <rect x="346" y="184" width="72" height="20" rx="10" fill="#e3f4ea" stroke="#2e8b57"/>
+      <text x="356" y="198" font-size="10.5" font-family="system-ui,sans-serif" fill="#1d6b3f">Relevant</text>
+      <text x="82" y="218" font-size="11" font-family="system-ui,sans-serif" fill="#6a7383">Submit the form with fee receipt and marksheet.</text>
+      <rect x="82" y="228" width="128" height="20" rx="6" fill="#fde9e6"/>
+      <text x="92" y="242" font-size="11" font-weight="700" font-family="system-ui,sans-serif" fill="#b03a2e">Deadline: 14 Nov 2026</text>
+      <!-- notice card 2 -->
+      <rect x="66" y="268" width="364" height="82" rx="12" fill="#fff" stroke="#e3e6ec"/>
+      <text x="82" y="292" font-size="13" font-weight="700" font-family="system-ui,sans-serif" fill="#1f5fbf">Scholarship for OBC students</text>
+      <rect x="318" y="278" width="100" height="20" rx="10" fill="#fff4dd" stroke="#d9a21b"/>
+      <text x="327" y="292" font-size="10.5" font-family="system-ui,sans-serif" fill="#8a5a00">Verify details</text>
+      <text x="82" y="312" font-size="11" font-family="system-ui,sans-serif" fill="#6a7383">Income proof and caste certificate needed.</text>
+      <rect x="82" y="322" width="128" height="20" rx="6" fill="#e4eefc"/>
+      <text x="92" y="336" font-size="11" font-weight="700" font-family="system-ui,sans-serif" fill="#1f5fbf">Deadline: 10 Dec 2026</text>
+      <!-- floating reminder -->
+      <g transform="translate(330,330)">
+        <rect width="190" height="62" rx="14" fill="#fff" stroke="#d8e0ee"/>
+        <circle cx="32" cy="31" r="18" fill="#1f5fbf"/>
+        <path d="M32 20a8 8 0 0 0-8 8v6l-3 4h22l-3-4v-6a8 8 0 0 0-8-8zm0 24a3 3 0 0 0 3-3h-6a3 3 0 0 0 3 3z" fill="#fff"/>
+        <text x="60" y="27" font-size="12" font-weight="700" font-family="system-ui,sans-serif" fill="#1d2430">Reminder</text>
+        <text x="60" y="44" font-size="11" font-family="system-ui,sans-serif" fill="#6a7383">Form due in 2 days</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<div class="trust">
+  <span>Reads official university notices only</span>
+  <span>Every summary links to the original</span>
+  <span>Hindi and English assistant</span>
+  <span>Says so when it is unsure</span>
+</div>
+
+<section class="band">
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step"><b>Tell us about you</b><span class="muted">Course, department and semester (roll number optional). One minute.</span></div>
+    <div class="step"><b>We read the notices</b><span class="muted">Notices, PDFs and scanned pages are read and summarised, with the original link.</span></div>
+    <div class="step"><b>You see what matters</b><span class="muted">Relevant notices, deadlines and reminders in one place.</span></div>
+  </div>
+</section>
+
+<section class="feat six">
+  <div class="card"><div class="ico"><i class="fa-solid fa-file-lines"></i></div><h3>Short summaries</h3><p>What the notice says, what to do and which documents you need.</p></div>
+  <div class="card"><div class="ico"><i class="fa-solid fa-bullseye"></i></div><h3>Only what applies to you</h3><p>Matched to your course and semester. When we are unsure, we say so.</p></div>
+  <div class="card"><div class="ico"><i class="fa-solid fa-clock"></i></div><h3>Deadline reminders</h3><p>Alerts 3 days, 1 day and on the day, so late fees stay away.</p></div>
+  <div class="card"><div class="ico"><i class="fa-solid fa-comments"></i></div><h3>Ask in Hindi or English</h3><p>Ask in Hindi, English or Hinglish and get the source link.</p></div>
+  <div class="card"><div class="ico"><i class="fa-solid fa-star"></i></div><h3>Star what is important</h3><p>Keep the notices you must not forget.</p></div>
+  <div class="card"><div class="ico"><i class="fa-solid fa-envelope"></i></div><h3>Email alerts</h3><p>Details in your inbox, just headlines in the app.</p></div>
+</section>
+
+<section class="final">
+  <h2>Stop checking five pages every day.</h2>
+  <a class="btn-lg" href="{{ url_for('auth.register') }}"><i class="fa-solid fa-bullhorn"></i> Create my account</a>
+</section>
+<p class="fine">Student project, not an official university service. Always check the original notice.</p>
+</div>
+{% endblock %}

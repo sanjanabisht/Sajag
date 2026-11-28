@@ -1,0 +1,81 @@
+{% extends "base.html" %} {% from "_macros.html" import notice_card %} {% block
+title %}Dashboard | Sajag{% endblock %} {% block content %}
+<h1>Welcome back, {{ current_user.profile.full_name.split()[0] }}</h1>
+<p class="muted">
+  {{ current_user.profile.course }}{% if current_user.profile.semester %},
+  semester {{ current_user.profile.semester }}{% endif %} &bull; {{
+  current_user.profile.department }}
+</p>
+
+{% if check_semester %}
+<div class="why">
+  <b>Still in semester {{ current_user.profile.semester }}?</b>
+  Notices are matched to your semester, so keeping it current keeps your notices
+  right.
+  <form
+    method="post"
+    action="{{ url_for('profile.confirm_semester') }}"
+    class="actions"
+  >
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <button class="btn" name="action" value="keep" type="submit">
+      Yes, still semester {{ current_user.profile.semester }}
+    </button>
+    <button class="btn secondary" name="action" value="next" type="submit">
+      I moved to the next semester
+    </button>
+    <a href="{{ url_for('profile.edit') }}">Edit profile</a>
+  </form>
+</div>
+{% endif %}
+
+<div class="stats">
+  <a class="stat" href="{{ url_for('main.notices', mine=1) }}"
+    ><b>{{ stats.relevant }}</b><span>Relevant notices</span></a
+  >
+  <a class="stat" href="{{ url_for('tasks.list_tasks') }}"
+    ><b>{{ stats.deadlines }}</b><span>Deadlines</span></a
+  >
+  <a class="stat" href="{{ url_for('main.saved') }}"
+    ><b>{{ stats.saved }}</b><span>Saved notices</span></a
+  >
+</div>
+
+<h2>Due Soon</h2>
+{% if overdue or soon or upcoming %}
+<ul class="plain">
+  {% for t in overdue %}
+  <li class="overdue">
+    <b>Overdue</b> {{ t.title }} (was {{ t.due_date.strftime('%d %b') }})
+  </li>
+  {% endfor %} {% for t in soon %}
+  <li><b>{{ t.due_date.strftime('%d %b') }}</b> {{ t.title }}</li>
+  {% endfor %} {% for n in upcoming %}
+  <li>
+    <b>{{ n.deadline.strftime('%d %b') }}</b>
+    <a href="{{ url_for('main.notice_detail', notice_id=n.id) }}"
+      >{{ n.title|truncate(90) }}</a
+    >
+    <span class="muted small">(not in your deadlines yet)</span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">
+  No upcoming deadlines. Add a notice to My Deadlines from its page.
+</p>
+{% endif %}
+
+<h2>Recommended for you</h2>
+{% for n, rel in recommended %}{{ notice_card(n, rel, labels, saved, '/') }} {%
+else %}
+<p class="muted">
+  Nothing yet. Run the scraper and processor, or check All notices.
+</p>
+{% endfor %}
+
+<h2>Latest university updates</h2>
+{% for n, rel in latest %}{{ notice_card(n, rel, labels, saved, '/') }} {% else
+%}
+<p class="muted">No notices collected yet.</p>
+{% endfor %} {% endblock %}

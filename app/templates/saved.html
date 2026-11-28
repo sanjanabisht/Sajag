@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "_macros.html" import notice_card %}
+{% block title %}Saved notices | Sajag{% endblock %}
+{% block content %}
+<h1>Saved notices</h1>
+{% for n, s in rows %}{{ notice_card(n, 'possible', {'possible': 'Saved'}, [n.id], '/saved') }}
+{% else %}<p class="muted">Nothing saved yet. Use Save on any notice.</p>{% endfor %}
+{% endblock %}
